@@ -393,7 +393,20 @@ const makeTransitionPayloadCreator = (
           transition: transitionName,
         });
       }
-      return rejectWithValue(storableError(e));
+
+      // beaway: the cancellation window may have closed while the page was open.
+      // Reload the transaction, so that the page shows the current state.
+      const isCustomerCancel =
+        isBookingProcess(processName) && transitionName === process.transitions.CUSTOMER_CANCEL;
+      const reloadMaybe = isCustomerCancel
+        ? refreshTx(sdk, txId)
+            .then(response => dispatch(addMarketplaceEntities(response)))
+            .catch(() => {
+              // Reloading failed too: the page still shows the error from the cancellation.
+            })
+        : Promise.resolve();
+
+      return reloadMaybe.then(() => rejectWithValue(storableError(e)));
     });
 };
 

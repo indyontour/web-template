@@ -135,6 +135,7 @@ const getButtonStatus = (buttonProps, additionalInfo) => {
  * @param {ButtonProps} [props.primaryButtonProps]
  * @param {ButtonProps} [props.secondaryButtonProps]
  * @param {ButtonProps} [props.tertiaryButtonProps]
+ * @param {string} [props.actionErrorText] - An error to show when the failed action has no button anymore
  * @param {boolean} props.isListingDeleted
  * @param {boolean} props.isProvider
  * @param {Array} props.transitions
@@ -154,6 +155,7 @@ const ActionButtons = props => {
     primaryButtonProps,
     secondaryButtonProps,
     tertiaryButtonProps,
+    actionErrorText,
     isListingDeleted,
     isProvider,
     transitions = [],
@@ -186,6 +188,12 @@ const ActionButtons = props => {
     <p className={css.actionError}>{tertiaryButtonProps?.errorText}</p>
   ) : null;
 
+  const standaloneErrorMessage = actionErrorText ? (
+    <p className={css.actionError} role="alert">
+      {actionErrorText}
+    </p>
+  ) : null;
+
   const actionButtonOrder = props.actionButtonOrder || ['primary', 'secondary', 'tertiary'];
   const primaryButtonStatus = getButtonStatus(primaryButtonProps, extraData);
   const secondaryButtonStatus = getButtonStatus(secondaryButtonProps, extraData);
@@ -207,7 +215,10 @@ const ActionButtons = props => {
   return showButtons ? (
     <div className={classes}>
       <div className={css.actionErrors}>
-        {primaryErrorMessage || secondaryErrorMessage || tertiaryErrorMessage}
+        {primaryErrorMessage ||
+          secondaryErrorMessage ||
+          tertiaryErrorMessage ||
+          standaloneErrorMessage}
       </div>
       <div
         className={classNames(css.actionButtonsWrapper, {

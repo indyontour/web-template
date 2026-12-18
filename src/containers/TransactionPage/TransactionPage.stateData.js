@@ -33,6 +33,7 @@ export const stateDataShape = shape({
   primaryButtonProps: actionButtonsShape,
   secondaryButtonProps: actionButtonsShape,
   tertiaryButtonProps: actionButtonsShape,
+  actionErrorText: string,
   showActionButtons: bool,
   showDetailCardHeadings: bool,
   showDispute: bool,

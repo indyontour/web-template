@@ -24,6 +24,7 @@ import {
   ERROR_CODE_UPLOAD_OVER_LIMIT,
   ERROR_CODE_MISSING_STRIPE_ACCOUNT,
   ERROR_CODE_TRANSACTION_BOOKING_TIME_NOT_AVAILABLE,
+  ERROR_CODE_BOOKING_NOTICE_TOO_SHORT,
   ERROR_CODE_TRANSACTION_LISTING_INSUFFICIENT_STOCK,
   ERROR_CODE_STOCK_OLD_TOTAL_MISMATCH,
   ERROR_CODE_PERMISSION_DENIED_POST_LISTINGS,
@@ -137,6 +138,13 @@ export const isTransactionInitiateMissingStripeAccountError = error =>
  */
 export const isTransactionInitiateBookingTimeNotAvailableError = error =>
   hasErrorWithCode(error, ERROR_CODE_TRANSACTION_BOOKING_TIME_NOT_AVAILABLE);
+
+/**
+ * beaway: check if our own server refused the booking request, because the trip departs
+ * in less than MIN_NOTICE_HOURS.
+ */
+export const isBookingNoticeTooShortError = error =>
+  hasErrorWithCode(error, ERROR_CODE_BOOKING_NOTICE_TOO_SHORT);
 
 /**
  * Check if the given API error (from `sdk.transaction.initiate()` or

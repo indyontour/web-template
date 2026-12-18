@@ -1,3 +1,4 @@
+import { userDisplayNameAsString } from '../../util/data';
 import {
   TX_TRANSITION_ACTOR_CUSTOMER as CUSTOMER,
   TX_TRANSITION_ACTOR_PROVIDER as PROVIDER,
@@ -37,10 +38,10 @@ const withConfirmation = (buttonProps, confirmText) => {
  * @param {*} processInfo  details about process
  */
 export const getStateDataForBookingProcess = (txInfo, processInfo) => {
-  const { transaction, transactionRole, nextTransitions, intl } = txInfo;
+  const { transaction, transactionRole, nextTransitions, transitionError, intl } = txInfo;
   const confirmText = id => (intl ? intl.formatMessage({ id }) : '');
   const isProviderBanned = transaction?.provider?.attributes?.banned;
-  const isCustomerBanned = transaction?.provider?.attributes?.banned;
+  const isCustomerBanned = transaction?.customer?.attributes?.banned;
   const _ = CONDITIONAL_RESOLVER_WILDCARD;
 
   const {
@@ -123,7 +124,24 @@ export const getStateDataForBookingProcess = (txInfo, processInfo) => {
       };
     })
     .cond([states.CANCELLATION_CLOSED, CUSTOMER], () => {
-      return { processName, processState, showDetailCardHeadings: true, showExtraInfo: true };
+      // beaway: less than 12 hours before departure the traveler can't cancel.
+      // If they just tried (the window closed while the page was open), tell them why it failed.
+      const cancelFailedMaybe = transitionError
+        ? {
+            showActionButtons: true,
+            actionErrorText: intl.formatMessage(
+              { id: 'TransactionPage.default-booking.customer.cancellation-closed.cancelFailed' },
+              { providerName: userDisplayNameAsString(transaction?.provider, '') }
+            ),
+          }
+        : {};
+      return {
+        processName,
+        processState,
+        showDetailCardHeadings: true,
+        showExtraInfo: true,
+        ...cancelFailedMaybe,
+      };
     })
     .cond([states.CANCELLATION_CLOSED, PROVIDER], () => {
       const secondary = withConfirmation(
@@ -170,6 +188,25 @@ export const getStateDataForBookingProcess = (txInfo, processInfo) => {
     })
     .cond([states.REVIEWED, _], () => {
       return { processName, processState, showDetailCardHeadings: true, showReviews: true };
+    })
+    .cond([states.CANCELED, _], () => {
+      // beaway: the activity feed says who cancelled. These have their own text keys, so that
+      // Console texts for the default message don't override them.
+      const feedText = by => `TransactionPage.ActivityFeed.default-booking.canceled-by-${by}`;
+      const transitionMessages = [
+        { transition: transitions.CUSTOMER_CANCEL, translationId: feedText('customer') },
+        { transition: transitions.PROVIDER_CANCEL, translationId: feedText('provider') },
+        {
+          transition: transitions.PROVIDER_CANCEL_AFTER_WINDOW,
+          translationId: feedText('provider'),
+        },
+        { transition: transitions.CANCEL, translationId: feedText('operator') },
+        {
+          transition: transitions.OPERATOR_CANCEL_AFTER_WINDOW,
+          translationId: feedText('operator'),
+        },
+      ];
+      return { processName, processState, showDetailCardHeadings: true, transitionMessages };
     })
     .default(() => {
       // Default values for other states

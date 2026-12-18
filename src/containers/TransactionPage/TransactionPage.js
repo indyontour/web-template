@@ -891,6 +891,7 @@ export const TransactionPageComponent = props => {
           primaryButtonProps={stateData?.primaryButtonProps}
           secondaryButtonProps={stateData?.secondaryButtonProps}
           tertiaryButtonProps={stateData?.tertiaryButtonProps}
+          actionErrorText={stateData?.actionErrorText}
           actionButtonOrder={stateData?.actionButtonOrder}
           isListingDeleted={listingDeleted}
           isProvider={isProviderRole}

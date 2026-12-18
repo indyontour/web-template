@@ -5,6 +5,7 @@ import {
   isTransactionInitiateAmountTooLowError,
   isTransactionInitiateMissingStripeAccountError,
   isTransactionInitiateBookingTimeNotAvailableError,
+  isBookingNoticeTooShortError,
   isTransactionInitiateListingInsufficientStockError,
   isTransactionChargeDisabledError,
   isTransactionZeroPaymentError,
@@ -13,6 +14,8 @@ import {
   transactionInitiateOrderStripeErrors,
   isProviderCommissionBiggerThanMinPrice,
 } from '../../util/errors';
+
+import { MIN_NOTICE_HOURS } from '../../components/OrderPanel/booking.shared';
 
 import css from './CheckoutPage.module.css';
 
@@ -38,6 +41,13 @@ export const getErrorMessages = (
     listingNotFoundErrorMessage = <FormattedMessage id="CheckoutPage.listingNotFoundError" />;
   } else if (isAmountTooLowError) {
     initiateOrderErrorMessage = <FormattedMessage id="CheckoutPage.initiateOrderAmountTooLow" />;
+  } else if (isBookingNoticeTooShortError(initiateOrderError)) {
+    initiateOrderErrorMessage = (
+      <FormattedMessage
+        id="CheckoutPage.bookingNoticeTooShort"
+        values={{ hours: MIN_NOTICE_HOURS }}
+      />
+    );
   } else if (isTransactionInitiateBookingTimeNotAvailableError(initiateOrderError)) {
     // If bookings are used, there could be error related to those
     initiateOrderErrorMessage = (
@@ -88,6 +98,13 @@ export const getErrorMessages = (
   if (isTransactionInitiateMissingStripeAccountError(speculateTransactionError)) {
     speculateErrorMessage = (
       <FormattedMessage id="CheckoutPage.providerStripeAccountMissingError" />
+    );
+  } else if (isBookingNoticeTooShortError(speculateTransactionError)) {
+    speculateErrorMessage = (
+      <FormattedMessage
+        id="CheckoutPage.bookingNoticeTooShort"
+        values={{ hours: MIN_NOTICE_HOURS }}
+      />
     );
   } else if (isTransactionInitiateBookingTimeNotAvailableError(speculateTransactionError)) {
     speculateErrorMessage = <FormattedMessage id="CheckoutPage.bookingTimeNotAvailableMessage" />;

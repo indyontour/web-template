@@ -1,3 +1,4 @@
+import bookingNotice from '../../config/bookingNotice.json';
 import {
   isInRange,
   isDateSameOrAfter,
@@ -92,14 +93,15 @@ export const removeUnnecessaryBoundaries = (timeSlots, seatsEnabled) => {
 
 /**
  * beaway: travelers must request a trip at least this many hours before departure.
- * This is the only place to change it: the booking form and its texts use this value.
+ * Change it in src/config/bookingNotice.json: the booking form, its texts and the server
+ * (server/api-util/bookingNotice.js) all use that value.
  *
  * The default-booking process (ext/transaction-processes) expires a pending request 24 hours
  * after it was sent or 12 hours before departure, whichever comes first. With 24 hours' notice
  * a request always reaches the host at least 24 hours before departure, so the host has at
  * least 12 hours to answer before it expires.
  */
-export const MIN_NOTICE_HOURS = 24;
+export const MIN_NOTICE_HOURS = bookingNotice.minNoticeHours;
 
 /**
  * beaway: the earliest booking start a traveler can request right now.

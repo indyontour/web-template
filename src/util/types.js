@@ -653,6 +653,8 @@ export const ERROR_CODE_TRANSACTION_ALREADY_REVIEWED_BY_PROVIDER =
   'transaction-already-reviewed-by-provider';
 export const ERROR_CODE_TRANSACTION_BOOKING_TIME_NOT_AVAILABLE =
   'transaction-booking-time-not-available';
+// beaway: from our own server, see server/api-util/bookingNotice.js
+export const ERROR_CODE_BOOKING_NOTICE_TOO_SHORT = 'booking-notice-too-short';
 export const ERROR_CODE_TRANSACTION_LISTING_INSUFFICIENT_STOCK =
   'transaction-listing-insufficient-stock';
 export const ERROR_CODE_PAYMENT_FAILED = 'transaction-payment-failed';

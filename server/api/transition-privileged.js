@@ -1,5 +1,6 @@
 const sharetribeSdk = require('sharetribe-flex-sdk');
 const { assertExpectedPayinTotal } = require('../api-util/assertExpectedPayinTotal');
+const { assertBookingNotice } = require('../api-util/bookingNotice');
 const { transactionLineItems } = require('../api-util/lineItems');
 const {
   addOfferToMetadata,
@@ -122,6 +123,8 @@ module.exports = (req, res) => {
   try {
     // Push payments (redirect): an example how to validate push payment method types. Unused by default.
     bodyParams = sanitizePushPaymentBodyParams(incomingBodyParams);
+    // beaway: trips must be requested at least 24 hours before departure
+    assertBookingNotice(bodyParams);
   } catch (e) {
     return handleError(res, e, { skipErrorLogging: true });
   }
