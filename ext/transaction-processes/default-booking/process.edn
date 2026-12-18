@@ -14,6 +14,7 @@
 ;;   After that the booking moves to :state/cancellation-closed. A booking accepted less than
 ;;   12 hours before departure moves there right away, so it can't be cancelled by the traveler.
 ;; - The host (and the operator) can cancel an accepted booking at any time until the trip completes.
+;;   When the operator cancels, both the traveler and the host get an email.
 ;; - The trip completes automatically when the booking ends, then both sides can review for 7 days.
 ;; - Line items are still set (privileged) so the request page and emails can show
 ;;   "price × seats = total", paid to the host on the day. Nothing is charged.
@@ -231,6 +232,22 @@
    :on :transition/provider-cancel-after-window,
    :to :actor.role/customer,
    :template :booking-cancelled-by-provider}
+  {:name :notification/booking-operator-cancelled-to-customer,
+   :on :transition/cancel,
+   :to :actor.role/customer,
+   :template :booking-operator-cancelled-to-customer}
+  {:name :notification/booking-operator-cancelled-to-provider,
+   :on :transition/cancel,
+   :to :actor.role/provider,
+   :template :booking-operator-cancelled-to-provider}
+  {:name :notification/booking-operator-cancelled-to-customer-after-window,
+   :on :transition/operator-cancel-after-window,
+   :to :actor.role/customer,
+   :template :booking-operator-cancelled-to-customer}
+  {:name :notification/booking-operator-cancelled-to-provider-after-window,
+   :on :transition/operator-cancel-after-window,
+   :to :actor.role/provider,
+   :template :booking-operator-cancelled-to-provider}
   {:name :notification/review-period-start-provider,
    :on :transition/complete,
    :to :actor.role/provider,
